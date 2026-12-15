@@ -1,0 +1,86 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-sre-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiSre",
+  "ontologySha256": "766af0be0e6d1d702b85818d484b56ad3a546b68b01ab7f343be04b869fcc74d",
+  "ontologyMetadataSha256": "3755d92d0d01e21fce4cdb8fbc23fcb7ef1cfe24f664820714a6c98614b5da83",
+  "sdkTreeSha256": "248efd05504d2330d9e1ad29dd7065169bbf1cee7503a5e5718b3e46c257a0bc",
+  "fileCount": 19,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "3918e93762599d80cbfeffc2f1216882c39188a114c1fa810b308d3a20dba5d7"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "1953d42089040373eded2f48c6657b6dc6be462375e54ce122468609c20a6f68"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "048ed401cedcafadf4d8a11427ade2cee9e886f47ff6ace532de77aa65702f98"
+    },
+    {
+      "path": "sdk/ontology/actions/fileIssueToMatrix.ts",
+      "sha256": "6c3a3003c0bba774175a46cc404958b7594d54a796d5aaba2bcd7a74c80e08ca"
+    },
+    {
+      "path": "sdk/ontology/actions/registerMcpMethod.ts",
+      "sha256": "a133e5596eb4c99ceef53c259bfd044313a734f32c1a7df64428f04c3dcd34a7"
+    },
+    {
+      "path": "sdk/ontology/actions/runLivenessProbe.ts",
+      "sha256": "f0d84b50601bd01b21d64e7669e6f709d6372355c274ebf3278979956a720754"
+    },
+    {
+      "path": "sdk/ontology/actions/triggerSmokeTestSuite.ts",
+      "sha256": "a4ee515161a30ece45a4f99dc0f231d259e0d6539fcff656a12e3721f1c3a464"
+    },
+    {
+      "path": "sdk/ontology/actions/verifyCustodyAttestation.ts",
+      "sha256": "4009d62a0ac48bb0538c0aa0bbe6499ebf78f9e5de8c6844d8e73ef9b7740d53"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "fa82ea019ae7775bd784d85d5aee4c0a2265008755e8ae457bd18b2583b547e4"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "857087c7d3814e146f158a856e390af361ce79f13bb58be7d4d0fe9a629e4712"
+    },
+    {
+      "path": "sdk/ontology/objects/CustodyRecord.ts",
+      "sha256": "69d18ed107d07b40bec47d8f96771a8cb32e6e373ae4ce32ea8a8e2c644a4985"
+    },
+    {
+      "path": "sdk/ontology/objects/HealthCheckResult.ts",
+      "sha256": "98030cbeaef381a0ab6dcb83c0ef9897971ddefdeacb205d58677551e38634f4"
+    },
+    {
+      "path": "sdk/ontology/objects/MatrixIssueRoom.ts",
+      "sha256": "044e9c3776bdd9fdc398d42fff99ef5d42e039afbc440c39fb303dce95472b1c"
+    },
+    {
+      "path": "sdk/ontology/objects/McpBackendMethod.ts",
+      "sha256": "83e6d995152e8fd183b2ea8db29d1b16611bfee7bb4204a2da6535185e2aabe7"
+    },
+    {
+      "path": "sdk/ontology/objects/MonitoredApplication.ts",
+      "sha256": "bf51a22cbd683e83949e4ad77c2dc49106e8be9fb07d056a9a8d7408fd3be683"
+    },
+    {
+      "path": "sdk/ontology/objects/SreToolbarExtension.ts",
+      "sha256": "1e7ee88a04fd0171c4033eafcaa8844fd919ce7a458f1711a8fa0b838cb4e2b4"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}

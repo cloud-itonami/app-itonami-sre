@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-sre
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.sremonitoring.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-sre")
+  (:iri-base "https://itonami.cloud/ns/sre-monitoring#")
+
+  (class :sre-monitoring/MonitoredApplication
+    (:extends [:kotoba/Resource])
+    (:implements [:sre-monitoring/DomainGovernedArtifact])
+    (:primary-key :sre-monitoring/entityId)
+    (:required [:sre-monitoring/entityId :sre-monitoring/appSlug :sre-monitoring/endpointUrl :sre-monitoring/isicCode :sre-monitoring/lastProbeTimestamp :sre-monitoring/probeIntervalSeconds])
+    (:invariant "probeIntervalSeconds must be greater than zero and less than 3600.")
+    (:meaning "Governs the frequency and timeout parameters for periodic liveness checks."))
+
+  (class :sre-monitoring/HealthCheckResult
+    (:extends [:kotoba/Resource])
+    (:implements [:sre-monitoring/DomainGovernedArtifact])
+    (:primary-key :sre-monitoring/entityId)
+    (:required [:sre-monitoring/entityId :sre-monitoring/status :sre-monitoring/responseTimeMs :sre-monitoring/httpStatusCode :sre-monitoring/probeTimestamp :sre-monitoring/isSmokeTest])
+    (:invariant "An issue is filed only when status is 'down' or when consecutive failures exceed the threshold.")
+    (:meaning "Determines when a failed health check escalates to a Matrix issue room."))
+
+  (class :sre-monitoring/MatrixIssueRoom
+    (:extends [:kotoba/Resource])
+    (:implements [:sre-monitoring/DomainGovernedArtifact])
+    (:primary-key :sre-monitoring/entityId)
+    (:required [:sre-monitoring/entityId :sre-monitoring/roomId :sre-monitoring/roomName :sre-monitoring/isActive])
+    (:invariant "fileCount and totalBytes must match the values recorded in migration.edn :source.")
+    (:meaning "Ensures that the stored file set matches the source repository byte-for-byte."))
+
+  (class :sre-monitoring/SreToolbarExtension
+    (:extends [:kotoba/Resource])
+    (:implements [:sre-monitoring/DomainGovernedArtifact])
+    (:primary-key :sre-monitoring/entityId)
+    (:required [:sre-monitoring/entityId :sre-monitoring/extensionId :sre-monitoring/manifestVersion :sre-monitoring/buildTimestamp :sre-monitoring/isBuildPassing :sre-monitoring/svelteVersion])
+    (:invariant "isBuildPassing must be true before any extension artifact is published.")
+    (:meaning "Blocks deployment of the SRE toolbar extension when the build is broken."))
+
+  (class :sre-monitoring/McpBackendMethod
+    (:extends [:kotoba/Resource])
+    (:implements [:sre-monitoring/DomainGovernedArtifact])
+    (:primary-key :sre-monitoring/entityId)
+    (:required [:sre-monitoring/entityId :sre-monitoring/methodName :sre-monitoring/isAvailable :sre-monitoring/avgLatencyMs :sre-monitoring/invocationCount])
+    (:invariant "isAvailable must be true for all registered methods before the monitoring loop starts.")
+    (:meaning "Monitors whether the Go MCP backend methods remain reachable."))
+
+  (class :sre-monitoring/CustodyRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:sre-monitoring/DomainGovernedArtifact])
+    (:primary-key :sre-monitoring/entityId)
+    (:required [:sre-monitoring/entityId :sre-monitoring/sourceCommit :sre-monitoring/fileCount :sre-monitoring/totalBytes :sre-monitoring/verifiedAt :sre-monitoring/isVerified])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A cryptographic custody attestation verifying file integrity against the source repository."))
+
+  (relation :sre-monitoring/hasHealthCheckResult
+    (:from :sre-monitoring/MonitoredApplication)
+    (:to :sre-monitoring/HealthCheckResult)
+    (:foreign-key :sre-monitoring/entityId))
+
+  (relation :sre-monitoring/filesIssueToRoom
+    (:from :sre-monitoring/HealthCheckResult)
+    (:to :sre-monitoring/MatrixIssueRoom)
+    (:foreign-key :sre-monitoring/entityId))
+
+  (relation :sre-monitoring/exposesMethod
+    (:from :sre-monitoring/MonitoredApplication)
+    (:to :sre-monitoring/McpBackendMethod)
+    (:foreign-key :sre-monitoring/entityId))
+
+  (relation :sre-monitoring/surfacesHealthData
+    (:from :sre-monitoring/SreToolbarExtension)
+    (:to :sre-monitoring/MonitoredApplication)
+    (:foreign-key :sre-monitoring/entityId))
+
+  (relation :sre-monitoring/attestsCustodyOf
+    (:from :sre-monitoring/CustodyRecord)
+    (:to :sre-monitoring/MonitoredApplication)
+    (:foreign-key :sre-monitoring/entityId))
+
+  (action :sre-monitoring/run-liveness-probe
+    (:target :sre-monitoring/MonitoredApplication)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Executes a liveness probe against the monitored application endpoint and records the result."))
+
+  (action :sre-monitoring/file-issue-to-matrix
+    (:target :sre-monitoring/MatrixIssueRoom)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a new issue message in the specified Matrix room based on a failed health check."))
+
+  (action :sre-monitoring/verify-custody-attestation
+    (:target :sre-monitoring/CustodyRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Re-runs the cryptographic integrity check against the source repository commit."))
+
+  (action :sre-monitoring/register-mcp-method
+    (:target :sre-monitoring/McpBackendMethod)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Registers or updates an MCP backend method in the monitoring catalog."))
+
+  (action :sre-monitoring/trigger-smoke-test-suite
+    (:target :sre-monitoring/MonitoredApplication)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Runs the full smoke test suite (Playwright e2e) against the monitored application."))
+
+)
