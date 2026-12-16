@@ -12,10 +12,12 @@ export { DomainGovernedArtifact } from './ontology/interfaces.js';
 export * as $Interfaces from './ontology/interfaces.js';
 export {
   CustodyRecord,
+  RepositoryAnchor,
   HealthCheckResult,
   MatrixIssueRoom,
   McpBackendMethod,
   MonitoredApplication,
+  SekaiShushuDomain,
   SreToolbarExtension,
 } from './ontology/objects.js';
 export * as $Objects from './ontology/objects.js';

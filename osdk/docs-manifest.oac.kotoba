@@ -1,0 +1,42 @@
+; Markdown Documentation OaC Manifest for cloud-itonami/app-itonami-sre
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology cloud.itonami.sremonitoring.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "cloud-itonami/app-itonami-sre")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 5)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "AGENTS.md")
+    (:md/role :doc)
+    (:md/bytes 3245)
+    (:md/sha256 "4b2fa1ecb4e46b23c6e2d4a69a6e6c21ad55dc713f3b7e650a4c1bc01b405b71"))
+
+  (instance :gov/DocumentationArtifact :md/doc-2
+    (:md/path "DESIGN_SRE_TOOLBAR_MCP_INTEGRATION.md")
+    (:md/role :doc)
+    (:md/bytes 6526)
+    (:md/sha256 "f2da7e228160164ec2c5c778b0da27fb7c9c5ecc5bbadabf23906d3826c5e900"))
+
+  (instance :gov/DocumentationArtifact :md/doc-3
+    (:md/path "README.md")
+    (:md/role :readme)
+    (:md/bytes 11724)
+    (:md/sha256 "967e5a11eab8696b903e548f56fa5953607ebfc6623cedddf611968201991b0d"))
+
+  (instance :gov/DocumentationArtifact :md/doc-4
+    (:md/path "appview/README.md")
+    (:md/role :readme)
+    (:md/bytes 1247)
+    (:md/sha256 "7d95efc4fe4c301b6970817f65a619aee2d7c3995beae2b5c3d600e6a3d2d3d6"))
+
+  (instance :gov/DocumentationArtifact :md/doc-5
+    (:md/path "docs/operator-quickstart.md")
+    (:md/role :doc)
+    (:md/bytes 10969)
+    (:md/sha256 "e644af7a84b45b47a1c633e24b2af2cf5800653bf8ee06a504108fc83deefaf9"))
+
+)

@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace fileIssueToMatrix {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -41,20 +47,44 @@ export namespace fileIssueToMatrix {
       nullable: false;
       type: 'string';
     };
-    isActive: {
-      displayName: 'IsActive';
+    isResolved: {
+      displayName: 'IsResolved';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'boolean';
     };
-    roomId: {
-      displayName: 'RoomId';
+    issueTitle: {
+      displayName: 'IssueTitle';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    roomName: {
-      displayName: 'RoomName';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    openedAt: {
+      displayName: 'OpenedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    roomAlias: {
+      displayName: 'RoomAlias';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    severity: {
+      displayName: 'Severity';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -74,9 +104,11 @@ export namespace fileIssueToMatrix {
   };
 
   /**
-   * Creates a new issue message in the specified Matrix room based on a failed health check.
+   * Creates a new issue room entry in Matrix when a monitored application fails health checks.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -87,11 +119,19 @@ export namespace fileIssueToMatrix {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isActive: ActionParam.PrimitiveType<'boolean'>;
+    readonly isResolved?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly roomId: ActionParam.PrimitiveType<'string'>;
+    readonly issueTitle: ActionParam.PrimitiveType<'string'>;
 
-    readonly roomName: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly openedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly roomAlias: ActionParam.PrimitiveType<'string'>;
+
+    readonly severity: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -101,7 +141,7 @@ export namespace fileIssueToMatrix {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Creates a new issue message in the specified Matrix room based on a failed health check.
+     * Creates a new issue room entry in Matrix when a monitored application fails health checks.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: fileIssueToMatrix.Params,
@@ -116,27 +156,32 @@ export namespace fileIssueToMatrix {
 }
 
 /**
- * Creates a new issue message in the specified Matrix room based on a failed health check.
+ * Creates a new issue room entry in Matrix when a monitored application fails health checks.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} isActive
- * @param {ActionParam.PrimitiveType<"string">} roomId
- * @param {ActionParam.PrimitiveType<"string">} roomName
+ * @param {ActionParam.PrimitiveType<"boolean">} [isResolved]
+ * @param {ActionParam.PrimitiveType<"string">} issueTitle
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [openedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} roomAlias
+ * @param {ActionParam.PrimitiveType<"string">} severity
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface fileIssueToMatrix extends ActionDefinition<fileIssueToMatrix.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'fileIssueToMatrix';
-    description: 'Creates a new issue message in the specified Matrix room based on a failed health check.';
+    description: 'Creates a new issue room entry in Matrix when a monitored application fails health checks.';
     displayName: 'File Issue to Matrix';
     modifiedEntities: {
       MatrixIssueRoom: {

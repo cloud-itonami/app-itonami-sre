@@ -2,7 +2,6 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { MonitoredApplication } from './MonitoredApplication.js';
-import type { MatrixIssueRoom } from './MatrixIssueRoom.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,25 +17,32 @@ import type {
 
 export namespace HealthCheckResult {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'httpStatusCode'
-    | 'isSmokeTest'
+    | 'isHealthy'
+    | 'ontologyVerificationState'
     | 'probeTimestamp'
+    | 'repositoryAnchorId'
     | 'responseTimeMs'
-    | 'status'
+    | 'statusCode'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly issueRooms: MatrixIssueRoom.ObjectSet;
     readonly monitoredApplication: $SingleLinkAccessor<MonitoredApplication>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -70,15 +76,15 @@ export namespace HealthCheckResult {
     /**
      *   property status: active
      *
-     *   display name: 'HttpStatusCode'
+     *   display name: 'IsHealthy'
      */
-    readonly httpStatusCode: $PropType['integer'] | undefined;
+    readonly isHealthy: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsSmokeTest'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isSmokeTest: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -88,15 +94,21 @@ export namespace HealthCheckResult {
     /**
      *   property status: active
      *
-     *   display name: 'ResponseTimeMs'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly responseTimeMs: $PropType['double'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Status'
+     *   display name: 'ResponseTimeMs'
      */
-    readonly status: $PropType['string'] | undefined;
+    readonly responseTimeMs: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StatusCode'
+     */
+    readonly statusCode: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +151,7 @@ export interface HealthCheckResult extends $ObjectTypeDefinition {
     strictProps: HealthCheckResult.StrictProps;
     requiredProps: 'entityId';
     apiName: 'HealthCheckResult';
-    description: 'The outcome of a single liveness or smoke probe against a monitored application.';
+    description: 'A single liveness probe outcome for a monitored application.';
     displayName: 'Health Check Result';
     icon: {
       type: 'blueprint';
@@ -148,19 +160,24 @@ export interface HealthCheckResult extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      issueRooms: $ObjectMetadata.Link<MatrixIssueRoom, true>;
       monitoredApplication: $ObjectMetadata.Link<MonitoredApplication, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -194,15 +211,15 @@ export interface HealthCheckResult extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'HttpStatusCode'
+       *   display name: 'IsHealthy'
        */
-      httpStatusCode: $PropertyDef<'integer', 'nullable', 'single'>;
+      isHealthy: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsSmokeTest'
+       *   display name: 'OntologyVerificationState'
        */
-      isSmokeTest: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -212,15 +229,21 @@ export interface HealthCheckResult extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ResponseTimeMs'
+       *   display name: 'RepositoryAnchorId'
        */
-      responseTimeMs: $PropertyDef<'double', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Status'
+       *   display name: 'ResponseTimeMs'
        */
-      status: $PropertyDef<'string', 'nullable', 'single'>;
+      responseTimeMs: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StatusCode'
+       */
+      statusCode: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *

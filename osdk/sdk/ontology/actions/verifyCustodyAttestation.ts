@@ -11,6 +11,18 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace verifyCustodyAttestation {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    attestedAt: {
+      displayName: 'AttestedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -53,8 +65,20 @@ export namespace verifyCustodyAttestation {
       nullable: true;
       type: 'boolean';
     };
-    sourceCommit: {
-      displayName: 'SourceCommit';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    sourceOrigin: {
+      displayName: 'SourceOrigin';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -77,18 +101,16 @@ export namespace verifyCustodyAttestation {
       nullable: false;
       type: 'string';
     };
-    verifiedAt: {
-      displayName: 'VerifiedAt';
-      multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
-    };
   };
 
   /**
-   * Re-runs the cryptographic integrity check against the source repository commit.
+   * Runs cryptographic verification of the custody attestation against the source origin.
    */
   export interface Params {
+    readonly attestedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -103,21 +125,23 @@ export namespace verifyCustodyAttestation {
 
     readonly isVerified?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly sourceCommit: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly sourceOrigin: ActionParam.PrimitiveType<'string'>;
 
     readonly totalBytes: ActionParam.PrimitiveType<'integer'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
-
-    readonly verifiedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Re-runs the cryptographic integrity check against the source repository commit.
+     * Runs cryptographic verification of the custody attestation against the source origin.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: verifyCustodyAttestation.Params,
@@ -132,12 +156,14 @@ export namespace verifyCustodyAttestation {
 }
 
 /**
- * Re-runs the cryptographic integrity check against the source repository commit.
+ * Runs cryptographic verification of the custody attestation against the source origin.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"timestamp">} [attestedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
@@ -145,16 +171,17 @@ export namespace verifyCustodyAttestation {
  * @param {ActionParam.PrimitiveType<"integer">} fileCount
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"boolean">} [isVerified]
- * @param {ActionParam.PrimitiveType<"string">} sourceCommit
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} sourceOrigin
  * @param {ActionParam.PrimitiveType<"integer">} totalBytes
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
- * @param {ActionParam.PrimitiveType<"timestamp">} [verifiedAt]
  */
 export interface verifyCustodyAttestation extends ActionDefinition<verifyCustodyAttestation.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'verifyCustodyAttestation';
-    description: 'Re-runs the cryptographic integrity check against the source repository commit.';
+    description: 'Runs cryptographic verification of the custody attestation against the source origin.';
     displayName: 'Verify Custody Attestation';
     modifiedEntities: {
       CustodyRecord: {

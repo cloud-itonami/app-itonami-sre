@@ -6,76 +6,79 @@
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-sre")
   (:iri-base "https://itonami.cloud/ns/sre-monitoring#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
   (class :sre-monitoring/MonitoredApplication
     (:extends [:kotoba/Resource])
-    (:implements [:sre-monitoring/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :sre-monitoring/entityId)
-    (:required [:sre-monitoring/entityId :sre-monitoring/appSlug :sre-monitoring/endpointUrl :sre-monitoring/isicCode :sre-monitoring/lastProbeTimestamp :sre-monitoring/probeIntervalSeconds])
-    (:invariant "probeIntervalSeconds must be greater than zero and less than 3600.")
-    (:meaning "Governs the frequency and timeout parameters for periodic liveness checks."))
+    (:required [:sre-monitoring/entityId :sre-monitoring/appName :sre-monitoring/endpointUrl :sre-monitoring/isicCode :sre-monitoring/lastProbeAt :sre-monitoring/isLive :sre-monitoring/smokePassRate])
+    (:invariant "probeTimestamp must be within 5 minutes of current time")
+    (:meaning "Enforces that health check results are only accepted when the probe timestamp is within the configured staleness window."))
 
   (class :sre-monitoring/HealthCheckResult
     (:extends [:kotoba/Resource])
-    (:implements [:sre-monitoring/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :sre-monitoring/entityId)
-    (:required [:sre-monitoring/entityId :sre-monitoring/status :sre-monitoring/responseTimeMs :sre-monitoring/httpStatusCode :sre-monitoring/probeTimestamp :sre-monitoring/isSmokeTest])
-    (:invariant "An issue is filed only when status is 'down' or when consecutive failures exceed the threshold.")
-    (:meaning "Determines when a failed health check escalates to a Matrix issue room."))
+    (:required [:sre-monitoring/entityId :sre-monitoring/probeTimestamp :sre-monitoring/responseTimeMs :sre-monitoring/statusCode :sre-monitoring/isHealthy])
+    (:invariant "sourceOrigin must match the git commit hash recorded at extraction time")
+    (:meaning "Guarantees that custody attestations form an unbroken chain from source origin to current artifact state."))
 
   (class :sre-monitoring/MatrixIssueRoom
     (:extends [:kotoba/Resource])
-    (:implements [:sre-monitoring/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :sre-monitoring/entityId)
-    (:required [:sre-monitoring/entityId :sre-monitoring/roomId :sre-monitoring/roomName :sre-monitoring/isActive])
-    (:invariant "fileCount and totalBytes must match the values recorded in migration.edn :source.")
-    (:meaning "Ensures that the stored file set matches the source repository byte-for-byte."))
-
-  (class :sre-monitoring/SreToolbarExtension
-    (:extends [:kotoba/Resource])
-    (:implements [:sre-monitoring/DomainGovernedArtifact])
-    (:primary-key :sre-monitoring/entityId)
-    (:required [:sre-monitoring/entityId :sre-monitoring/extensionId :sre-monitoring/manifestVersion :sre-monitoring/buildTimestamp :sre-monitoring/isBuildPassing :sre-monitoring/svelteVersion])
-    (:invariant "isBuildPassing must be true before any extension artifact is published.")
-    (:meaning "Blocks deployment of the SRE toolbar extension when the build is broken."))
+    (:required [:sre-monitoring/entityId :sre-monitoring/roomAlias :sre-monitoring/issueTitle :sre-monitoring/severity :sre-monitoring/openedAt :sre-monitoring/isResolved])
+    (:invariant "egressPermitted must be false unless explicitly overridden by governance")
+    (:meaning "Enforces the green-cross ADR-2608130100 egress posture for MCP backend methods."))
 
   (class :sre-monitoring/McpBackendMethod
     (:extends [:kotoba/Resource])
-    (:implements [:sre-monitoring/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :sre-monitoring/entityId)
-    (:required [:sre-monitoring/entityId :sre-monitoring/methodName :sre-monitoring/isAvailable :sre-monitoring/avgLatencyMs :sre-monitoring/invocationCount])
-    (:invariant "isAvailable must be true for all registered methods before the monitoring loop starts.")
-    (:meaning "Monitors whether the Go MCP backend methods remain reachable."))
+    (:required [:sre-monitoring/entityId :sre-monitoring/methodName :sre-monitoring/lastInvokedAt :sre-monitoring/invocationCount])
+    (:invariant "executionMode must equal VALIDATE_AND_EXECUTE only when validationDigest matches")
+    (:meaning "Binds the validation digest to the execution mode to prevent unauthorized escalation from VALIDATE_ONLY to VALIDATE_AND_EXECUTE."))
 
   (class :sre-monitoring/CustodyRecord
     (:extends [:kotoba/Resource])
-    (:implements [:sre-monitoring/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :sre-monitoring/entityId)
-    (:required [:sre-monitoring/entityId :sre-monitoring/sourceCommit :sre-monitoring/fileCount :sre-monitoring/totalBytes :sre-monitoring/verifiedAt :sre-monitoring/isVerified])
+    (:required [:sre-monitoring/entityId :sre-monitoring/sourceOrigin :sre-monitoring/fileCount :sre-monitoring/totalBytes :sre-monitoring/attestedAt :sre-monitoring/isVerified])
+    (:invariant "isResolved must be false when any linked MonitoredApplication.isLive is false")
+    (:meaning "Ensures that an issue room cannot be marked resolved while any linked monitored application is still unhealthy."))
+
+  (class :sre-monitoring/SreToolbarExtension
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :sre-monitoring/entityId)
+    (:required [:sre-monitoring/entityId :sre-monitoring/extensionId :sre-monitoring/version :sre-monitoring/isInstalled :sre-monitoring/lastDeployedAt :sre-monitoring/mcpConnectionActive])
     (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "A cryptographic custody attestation verifying file integrity against the source repository."))
+    (:meaning "A browser extension component providing SRE toolbar UI for operator interaction."))
 
   (relation :sre-monitoring/hasHealthCheckResult
     (:from :sre-monitoring/MonitoredApplication)
     (:to :sre-monitoring/HealthCheckResult)
     (:foreign-key :sre-monitoring/entityId))
 
-  (relation :sre-monitoring/filesIssueToRoom
-    (:from :sre-monitoring/HealthCheckResult)
+  (relation :sre-monitoring/raisedInIssueRoom
+    (:from :sre-monitoring/MonitoredApplication)
     (:to :sre-monitoring/MatrixIssueRoom)
     (:foreign-key :sre-monitoring/entityId))
 
-  (relation :sre-monitoring/exposesMethod
-    (:from :sre-monitoring/MonitoredApplication)
-    (:to :sre-monitoring/McpBackendMethod)
-    (:foreign-key :sre-monitoring/entityId))
-
-  (relation :sre-monitoring/surfacesHealthData
+  (relation :sre-monitoring/invokesMcpMethod
     (:from :sre-monitoring/SreToolbarExtension)
-    (:to :sre-monitoring/MonitoredApplication)
+    (:to :sre-monitoring/McpBackendMethod)
     (:foreign-key :sre-monitoring/entityId))
 
   (relation :sre-monitoring/attestsCustodyOf
@@ -83,34 +86,51 @@
     (:to :sre-monitoring/MonitoredApplication)
     (:foreign-key :sre-monitoring/entityId))
 
+  (relation :sre-monitoring/monitorsViaExtension
+    (:from :sre-monitoring/MonitoredApplication)
+    (:to :sre-monitoring/SreToolbarExtension)
+    (:foreign-key :sre-monitoring/entityId))
+
+  (cross-relation :sre-monitoring/sreMonitoringToRepositoryAnchor
+    (:from :sre-monitoring/MonitoredApplication)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :sre-monitoring/repositoryAnchorId))
+
+  (cross-relation :sre-monitoring/sreMonitoringToCanonicalParent
+    (:from :sre-monitoring/MonitoredApplication)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :sre-monitoring/canonicalTargetId))
+
   (action :sre-monitoring/run-liveness-probe
-    (:target :sre-monitoring/MonitoredApplication)
+    (:target :sre-monitoring/HealthCheckResult)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Executes a liveness probe against the monitored application endpoint and records the result."))
-
-  (action :sre-monitoring/file-issue-to-matrix
-    (:target :sre-monitoring/MatrixIssueRoom)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Creates a new issue message in the specified Matrix room based on a failed health check."))
-
-  (action :sre-monitoring/verify-custody-attestation
-    (:target :sre-monitoring/CustodyRecord)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Re-runs the cryptographic integrity check against the source repository commit."))
-
-  (action :sre-monitoring/register-mcp-method
-    (:target :sre-monitoring/McpBackendMethod)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Registers or updates an MCP backend method in the monitoring catalog."))
+    (:meaning "Executes a liveness probe against a monitored application and records the result."))
 
   (action :sre-monitoring/trigger-smoke-test-suite
     (:target :sre-monitoring/MonitoredApplication)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Runs the full smoke test suite (Playwright e2e) against the monitored application."))
+    (:meaning "Initiates a full smoke test suite run against the target application."))
+
+  (action :sre-monitoring/file-issue-to-matrix
+    (:target :sre-monitoring/MatrixIssueRoom)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a new issue room entry in Matrix when a monitored application fails health checks."))
+
+  (action :sre-monitoring/verify-custody-attestation
+    (:target :sre-monitoring/CustodyRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Runs cryptographic verification of the custody attestation against the source origin."))
+
+  (action :sre-monitoring/register-mcp-method
+    (:target :sre-monitoring/McpBackendMethod)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Registers a new MCP backend method for SRE monitoring operations."))
 
 )

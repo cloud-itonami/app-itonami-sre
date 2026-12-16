@@ -11,10 +11,16 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace triggerSmokeTestSuite {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    appSlug: {
-      displayName: 'AppSlug';
+    appName: {
+      displayName: 'AppName';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
@@ -59,17 +65,35 @@ export namespace triggerSmokeTestSuite {
       nullable: false;
       type: 'string';
     };
-    lastProbeTimestamp: {
-      displayName: 'LastProbeTimestamp';
+    isLive: {
+      displayName: 'IsLive';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
+    lastProbeAt: {
+      displayName: 'LastProbeAt';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
     };
-    probeIntervalSeconds: {
-      displayName: 'ProbeIntervalSeconds';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'integer';
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    smokePassRate: {
+      displayName: 'SmokePassRate';
+      multiplicity: false;
+      nullable: true;
+      type: 'double';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,10 +110,12 @@ export namespace triggerSmokeTestSuite {
   };
 
   /**
-   * Runs the full smoke test suite (Playwright e2e) against the monitored application.
+   * Initiates a full smoke test suite run against the target application.
    */
   export interface Params {
-    readonly appSlug: ActionParam.PrimitiveType<'string'>;
+    readonly appName: ActionParam.PrimitiveType<'string'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -105,9 +131,15 @@ export namespace triggerSmokeTestSuite {
 
     readonly isicCode: ActionParam.PrimitiveType<'string'>;
 
-    readonly lastProbeTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly isLive?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly probeIntervalSeconds?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly lastProbeAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly smokePassRate?: ActionParam.PrimitiveType<'double'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +149,7 @@ export namespace triggerSmokeTestSuite {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Runs the full smoke test suite (Playwright e2e) against the monitored application.
+     * Initiates a full smoke test suite run against the target application.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: triggerSmokeTestSuite.Params,
@@ -132,13 +164,14 @@ export namespace triggerSmokeTestSuite {
 }
 
 /**
- * Runs the full smoke test suite (Playwright e2e) against the monitored application.
+ * Initiates a full smoke test suite run against the target application.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} appSlug
+ * @param {ActionParam.PrimitiveType<"string">} appName
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} endpointUrl
@@ -146,15 +179,18 @@ export namespace triggerSmokeTestSuite {
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"string">} isicCode
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastProbeTimestamp]
- * @param {ActionParam.PrimitiveType<"integer">} [probeIntervalSeconds]
+ * @param {ActionParam.PrimitiveType<"boolean">} [isLive]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [lastProbeAt]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"double">} [smokePassRate]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface triggerSmokeTestSuite extends ActionDefinition<triggerSmokeTestSuite.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'triggerSmokeTestSuite';
-    description: 'Runs the full smoke test suite (Playwright e2e) against the monitored application.';
+    description: 'Initiates a full smoke test suite run against the target application.';
     displayName: 'Trigger Smoke Test Suite';
     modifiedEntities: {
       MonitoredApplication: {

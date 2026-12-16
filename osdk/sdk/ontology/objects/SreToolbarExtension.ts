@@ -1,6 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
+import type { McpBackendMethod } from './McpBackendMethod.js';
 import type { MonitoredApplication } from './MonitoredApplication.js';
 import type {
   PropertyKeys as $PropertyKeys,
@@ -17,30 +18,34 @@ import type {
 
 export namespace SreToolbarExtension {
   export type PropertyKeys =
-    | 'buildTimestamp'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'extensionId'
     | 'governanceStatus'
-    | 'isBuildPassing'
-    | 'manifestVersion'
-    | 'svelteVersion'
+    | 'isInstalled'
+    | 'lastDeployedAt'
+    | 'mcpConnectionActive'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'version';
 
   export interface Links {
-    readonly monitoredApplications: MonitoredApplication.ObjectSet;
+    readonly mcpMethods: McpBackendMethod.ObjectSet;
+    readonly monitoredApplication: $SingleLinkAccessor<MonitoredApplication>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'BuildTimestamp'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly buildTimestamp: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -80,21 +85,33 @@ export namespace SreToolbarExtension {
     /**
      *   property status: active
      *
-     *   display name: 'IsBuildPassing'
+     *   display name: 'IsInstalled'
      */
-    readonly isBuildPassing: $PropType['boolean'] | undefined;
+    readonly isInstalled: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ManifestVersion'
+     *   display name: 'LastDeployedAt'
      */
-    readonly manifestVersion: $PropType['integer'] | undefined;
+    readonly lastDeployedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SvelteVersion'
+     *   display name: 'McpConnectionActive'
      */
-    readonly svelteVersion: $PropType['string'] | undefined;
+    readonly mcpConnectionActive: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -107,6 +124,12 @@ export namespace SreToolbarExtension {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Version'
+     */
+    readonly version: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -137,7 +160,7 @@ export interface SreToolbarExtension extends $ObjectTypeDefinition {
     strictProps: SreToolbarExtension.StrictProps;
     requiredProps: 'entityId';
     apiName: 'SreToolbarExtension';
-    description: 'A browser extension component that surfaces SRE health data inline via a Svelte toolbar.';
+    description: 'A browser extension component providing SRE toolbar UI for operator interaction.';
     displayName: 'SRE Toolbar Extension';
     icon: {
       type: 'blueprint';
@@ -146,13 +169,14 @@ export interface SreToolbarExtension extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      monitoredApplications: $ObjectMetadata.Link<MonitoredApplication, true>;
+      mcpMethods: $ObjectMetadata.Link<McpBackendMethod, true>;
+      monitoredApplication: $ObjectMetadata.Link<MonitoredApplication, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,9 +185,9 @@ export interface SreToolbarExtension extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'BuildTimestamp'
+       *   display name: 'CanonicalTargetId'
        */
-      buildTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -203,21 +227,33 @@ export interface SreToolbarExtension extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsBuildPassing'
+       *   display name: 'IsInstalled'
        */
-      isBuildPassing: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isInstalled: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ManifestVersion'
+       *   display name: 'LastDeployedAt'
        */
-      manifestVersion: $PropertyDef<'integer', 'nullable', 'single'>;
+      lastDeployedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SvelteVersion'
+       *   display name: 'McpConnectionActive'
        */
-      svelteVersion: $PropertyDef<'string', 'nullable', 'single'>;
+      mcpConnectionActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -230,6 +266,12 @@ export interface SreToolbarExtension extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Version'
+       */
+      version: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.SreToolbarExtension';
     status: 'ACTIVE';

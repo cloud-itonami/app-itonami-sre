@@ -2,7 +2,7 @@
   "actionTypes": {
     "file-issue-to-matrix": {
       "apiName": "file-issue-to-matrix",
-      "description": "Creates a new issue message in the specified Matrix room based on a failed health check.",
+      "description": "Creates a new issue room entry in Matrix when a monitored application fails health checks.",
       "displayName": "File Issue to Matrix",
       "operations": [
         {
@@ -11,6 +11,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -100,30 +109,66 @@
             }
           }
         },
-        "isActive": {
+        "isResolved": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsActive",
-          "required": true,
+          "displayName": "IsResolved",
+          "required": false,
           "typeClasses": []
         },
-        "roomId": {
+        "issueTitle": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "RoomId",
+          "displayName": "IssueTitle",
           "required": true,
           "typeClasses": []
         },
-        "roomName": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "RoomName",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "openedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "OpenedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "roomAlias": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RoomAlias",
+          "required": true,
+          "typeClasses": []
+        },
+        "severity": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "Severity",
           "required": true,
           "typeClasses": []
         },
@@ -151,7 +196,7 @@
     },
     "register-mcp-method": {
       "apiName": "register-mcp-method",
-      "description": "Registers or updates an MCP backend method in the monitoring catalog.",
+      "description": "Registers a new MCP backend method for SRE monitoring operations.",
       "displayName": "Register MCP Method",
       "operations": [
         {
@@ -160,13 +205,13 @@
         }
       ],
       "parameters": {
-        "avgLatencyMs": {
+        "canonicalTargetId": {
           "dataType": {
-            "type": "double"
+            "type": "string"
           },
           "description": "",
-          "displayName": "AvgLatencyMs",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -264,15 +309,15 @@
           },
           "description": "",
           "displayName": "InvocationCount",
-          "required": false,
+          "required": true,
           "typeClasses": []
         },
-        "isAvailable": {
+        "lastInvokedAt": {
           "dataType": {
-            "type": "boolean"
+            "type": "timestamp"
           },
           "description": "",
-          "displayName": "IsAvailable",
+          "displayName": "LastInvokedAt",
           "required": true,
           "typeClasses": []
         },
@@ -283,6 +328,24 @@
           "description": "",
           "displayName": "MethodName",
           "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -309,22 +372,22 @@
     },
     "run-liveness-probe": {
       "apiName": "run-liveness-probe",
-      "description": "Executes a liveness probe against the monitored application endpoint and records the result.",
+      "description": "Executes a liveness probe against a monitored application and records the result.",
       "displayName": "Run Liveness Probe",
       "operations": [
         {
-          "objectTypeApiName": "MonitoredApplication",
+          "objectTypeApiName": "HealthCheckResult",
           "type": "createObject"
         }
       ],
       "parameters": {
-        "appSlug": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "AppSlug",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -342,15 +405,6 @@
           },
           "description": "",
           "displayName": "EgressPermitted",
-          "required": true,
-          "typeClasses": []
-        },
-        "endpointUrl": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "EndpointUrl",
           "required": true,
           "typeClasses": []
         },
@@ -425,31 +479,58 @@
             }
           }
         },
-        "isicCode": {
+        "isHealthy": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "IsHealthy",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "IsicCode",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
           "typeClasses": []
         },
-        "lastProbeTimestamp": {
+        "probeTimestamp": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "LastProbeTimestamp",
+          "displayName": "ProbeTimestamp",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
-        "probeIntervalSeconds": {
+        "responseTimeMs": {
           "dataType": {
             "type": "integer"
           },
           "description": "",
-          "displayName": "ProbeIntervalSeconds",
-          "required": false,
+          "displayName": "ResponseTimeMs",
+          "required": true,
+          "typeClasses": []
+        },
+        "statusCode": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "StatusCode",
+          "required": true,
           "typeClasses": []
         },
         "updatedAt": {
@@ -476,7 +557,7 @@
     },
     "trigger-smoke-test-suite": {
       "apiName": "trigger-smoke-test-suite",
-      "description": "Runs the full smoke test suite (Playwright e2e) against the monitored application.",
+      "description": "Initiates a full smoke test suite run against the target application.",
       "displayName": "Trigger Smoke Test Suite",
       "operations": [
         {
@@ -485,13 +566,22 @@
         }
       ],
       "parameters": {
-        "appSlug": {
+        "appName": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "AppSlug",
+          "displayName": "AppName",
           "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -592,6 +682,15 @@
             }
           }
         },
+        "isLive": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "IsLive",
+          "required": false,
+          "typeClasses": []
+        },
         "isicCode": {
           "dataType": {
             "type": "string"
@@ -601,21 +700,39 @@
           "required": true,
           "typeClasses": []
         },
-        "lastProbeTimestamp": {
+        "lastProbeAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "LastProbeTimestamp",
+          "displayName": "LastProbeAt",
           "required": false,
           "typeClasses": []
         },
-        "probeIntervalSeconds": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "integer"
+            "type": "string"
           },
           "description": "",
-          "displayName": "ProbeIntervalSeconds",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "smokePassRate": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "SmokePassRate",
           "required": false,
           "typeClasses": []
         },
@@ -643,7 +760,7 @@
     },
     "verify-custody-attestation": {
       "apiName": "verify-custody-attestation",
-      "description": "Re-runs the cryptographic integrity check against the source repository commit.",
+      "description": "Runs cryptographic verification of the custody attestation against the source origin.",
       "displayName": "Verify Custody Attestation",
       "operations": [
         {
@@ -652,6 +769,24 @@
         }
       ],
       "parameters": {
+        "attestedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "AttestedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -759,12 +894,30 @@
           "required": false,
           "typeClasses": []
         },
-        "sourceCommit": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "SourceCommit",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "sourceOrigin": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SourceOrigin",
           "required": true,
           "typeClasses": []
         },
@@ -794,15 +947,6 @@
           "displayName": "ValidationDigest",
           "required": true,
           "typeClasses": []
-        },
-        "verifiedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "VerifiedAt",
-          "required": false,
-          "typeClasses": []
         }
       },
       "rid": "ri.action.verify-custody-attestation",
@@ -811,117 +955,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-sre under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "CustodyRecord": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -930,9 +1066,9 @@
       },
       "linkTypes": [
         {
-          "apiName": "monitoredApplications",
+          "apiName": "attestedApplications",
           "cardinality": "MANY",
-          "displayName": "monitoredApplications",
+          "displayName": "attestedApplications",
           "linkTypeRid": "ri.CustodyRecord.attests-custody-of.MonitoredApplication",
           "objectTypeApiName": "MonitoredApplication",
           "status": "ACTIVE"
@@ -942,7 +1078,7 @@
         "aliases": [],
         "apiName": "CustodyRecord",
         "datasources": [],
-        "description": "A cryptographic custody attestation verifying file integrity against the source repository.",
+        "description": "Cryptographic custody attestation binding repository artifacts to their source origin.",
         "displayName": "Custody Record",
         "icon": {
           "color": "#2D72D2",
@@ -952,6 +1088,30 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "attestedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "AttestedAt",
+            "rid": "ri.CustodyRecord.attestedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.CustodyRecord.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1036,12 +1196,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "sourceCommit": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SourceCommit",
-            "rid": "ri.CustodyRecord.sourceCommit",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.CustodyRecord.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.CustodyRecord.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "sourceOrigin": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SourceOrigin",
+            "rid": "ri.CustodyRecord.sourceOrigin",
             "status": {
               "type": "active"
             },
@@ -1083,18 +1267,6 @@
             },
             "typeClasses": [],
             "visibility": "NORMAL"
-          },
-          "verifiedAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "VerifiedAt",
-            "rid": "ri.CustodyRecord.verifiedAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
           }
         },
         "rid": "ri.CustodyRecord",
@@ -1106,7 +1278,7 @@
     "HealthCheckResult": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1122,21 +1294,13 @@
           "linkTypeRid": "ri.MonitoredApplication.has-health-check-result.HealthCheckResult",
           "objectTypeApiName": "MonitoredApplication",
           "status": "ACTIVE"
-        },
-        {
-          "apiName": "issueRooms",
-          "cardinality": "MANY",
-          "displayName": "issueRooms",
-          "linkTypeRid": "ri.HealthCheckResult.files-issue-to-room.MatrixIssueRoom",
-          "objectTypeApiName": "MatrixIssueRoom",
-          "status": "ACTIVE"
         }
       ],
       "objectType": {
         "aliases": [],
         "apiName": "HealthCheckResult",
         "datasources": [],
-        "description": "The outcome of a single liveness or smoke probe against a monitored application.",
+        "description": "A single liveness probe outcome for a monitored application.",
         "displayName": "Health Check Result",
         "icon": {
           "color": "#2D72D2",
@@ -1146,6 +1310,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.HealthCheckResult.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1206,24 +1382,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "httpStatusCode": {
+          "isHealthy": {
             "dataType": {
-              "type": "integer"
+              "type": "boolean"
             },
-            "displayName": "HttpStatusCode",
-            "rid": "ri.HealthCheckResult.httpStatusCode",
+            "displayName": "IsHealthy",
+            "rid": "ri.HealthCheckResult.isHealthy",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isSmokeTest": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "IsSmokeTest",
-            "rid": "ri.HealthCheckResult.isSmokeTest",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.HealthCheckResult.ontologyVerificationState",
             "status": {
               "type": "active"
             },
@@ -1242,9 +1418,21 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.HealthCheckResult.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "responseTimeMs": {
             "dataType": {
-              "type": "double"
+              "type": "integer"
             },
             "displayName": "ResponseTimeMs",
             "rid": "ri.HealthCheckResult.responseTimeMs",
@@ -1254,12 +1442,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "status": {
+          "statusCode": {
             "dataType": {
-              "type": "string"
+              "type": "integer"
             },
-            "displayName": "Status",
-            "rid": "ri.HealthCheckResult.status",
+            "displayName": "StatusCode",
+            "rid": "ri.HealthCheckResult.statusCode",
             "status": {
               "type": "active"
             },
@@ -1300,7 +1488,7 @@
     "MatrixIssueRoom": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1309,12 +1497,12 @@
       },
       "linkTypes": [
         {
-          "apiName": "healthCheckResult",
+          "apiName": "monitoredApplication",
           "cardinality": "ONE",
-          "displayName": "healthCheckResult",
+          "displayName": "monitoredApplication",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.HealthCheckResult.files-issue-to-room.MatrixIssueRoom",
-          "objectTypeApiName": "HealthCheckResult",
+          "linkTypeRid": "ri.MonitoredApplication.raised-in-issue-room.MatrixIssueRoom",
+          "objectTypeApiName": "MonitoredApplication",
           "status": "ACTIVE"
         }
       ],
@@ -1322,7 +1510,7 @@
         "aliases": [],
         "apiName": "MatrixIssueRoom",
         "datasources": [],
-        "description": "A Matrix room where SRE-detected issues are filed and tracked.",
+        "description": "A Matrix room where SRE-detected issues are triaged and discussed.",
         "displayName": "Matrix Issue Room",
         "icon": {
           "color": "#2D72D2",
@@ -1332,6 +1520,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.MatrixIssueRoom.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1392,36 +1592,84 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isActive": {
+          "isResolved": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsActive",
-            "rid": "ri.MatrixIssueRoom.isActive",
+            "displayName": "IsResolved",
+            "rid": "ri.MatrixIssueRoom.isResolved",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "roomId": {
+          "issueTitle": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "RoomId",
-            "rid": "ri.MatrixIssueRoom.roomId",
+            "displayName": "IssueTitle",
+            "rid": "ri.MatrixIssueRoom.issueTitle",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "roomName": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "RoomName",
-            "rid": "ri.MatrixIssueRoom.roomName",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.MatrixIssueRoom.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "openedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "OpenedAt",
+            "rid": "ri.MatrixIssueRoom.openedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.MatrixIssueRoom.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "roomAlias": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RoomAlias",
+            "rid": "ri.MatrixIssueRoom.roomAlias",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "severity": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Severity",
+            "rid": "ri.MatrixIssueRoom.severity",
             "status": {
               "type": "active"
             },
@@ -1462,7 +1710,7 @@
     "McpBackendMethod": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1471,12 +1719,12 @@
       },
       "linkTypes": [
         {
-          "apiName": "monitoredApplication",
+          "apiName": "sreToolbarExtension",
           "cardinality": "ONE",
-          "displayName": "monitoredApplication",
+          "displayName": "sreToolbarExtension",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.MonitoredApplication.exposes-method.McpBackendMethod",
-          "objectTypeApiName": "MonitoredApplication",
+          "linkTypeRid": "ri.SreToolbarExtension.invokes-mcp-method.McpBackendMethod",
+          "objectTypeApiName": "SreToolbarExtension",
           "status": "ACTIVE"
         }
       ],
@@ -1484,7 +1732,7 @@
         "aliases": [],
         "apiName": "McpBackendMethod",
         "datasources": [],
-        "description": "A method exposed by the Go MCP backend for SRE operations such as health_check_all.",
+        "description": "A method exposed by the Go MCP backend for SRE monitoring operations.",
         "displayName": "MCP Backend Method",
         "icon": {
           "color": "#2D72D2",
@@ -1494,12 +1742,12 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "avgLatencyMs": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "double"
+              "type": "string"
             },
-            "displayName": "AvgLatencyMs",
-            "rid": "ri.McpBackendMethod.avgLatencyMs",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.McpBackendMethod.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1578,12 +1826,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isAvailable": {
+          "lastInvokedAt": {
             "dataType": {
-              "type": "boolean"
+              "type": "timestamp"
             },
-            "displayName": "IsAvailable",
-            "rid": "ri.McpBackendMethod.isAvailable",
+            "displayName": "LastInvokedAt",
+            "rid": "ri.McpBackendMethod.lastInvokedAt",
             "status": {
               "type": "active"
             },
@@ -1596,6 +1844,30 @@
             },
             "displayName": "MethodName",
             "rid": "ri.McpBackendMethod.methodName",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.McpBackendMethod.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.McpBackendMethod.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1636,7 +1908,7 @@
     "MonitoredApplication": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1653,20 +1925,11 @@
           "status": "ACTIVE"
         },
         {
-          "apiName": "mcpMethods",
+          "apiName": "issueRooms",
           "cardinality": "MANY",
-          "displayName": "mcpMethods",
-          "linkTypeRid": "ri.MonitoredApplication.exposes-method.McpBackendMethod",
-          "objectTypeApiName": "McpBackendMethod",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "sreToolbarExtension",
-          "cardinality": "ONE",
-          "displayName": "sreToolbarExtension",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.SreToolbarExtension.surfaces-health-data.MonitoredApplication",
-          "objectTypeApiName": "SreToolbarExtension",
+          "displayName": "issueRooms",
+          "linkTypeRid": "ri.MonitoredApplication.raised-in-issue-room.MatrixIssueRoom",
+          "objectTypeApiName": "MatrixIssueRoom",
           "status": "ACTIVE"
         },
         {
@@ -1677,13 +1940,39 @@
           "linkTypeRid": "ri.CustodyRecord.attests-custody-of.MonitoredApplication",
           "objectTypeApiName": "CustodyRecord",
           "status": "ACTIVE"
+        },
+        {
+          "apiName": "toolbarExtensions",
+          "cardinality": "MANY",
+          "displayName": "toolbarExtensions",
+          "linkTypeRid": "ri.MonitoredApplication.monitors-via-extension.SreToolbarExtension",
+          "objectTypeApiName": "SreToolbarExtension",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.sre-monitoring-to-repository-anchor.MonitoredApplication",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.sre-monitoring-to-canonical-parent.MonitoredApplication",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
+          "status": "ACTIVE"
         }
       ],
       "objectType": {
         "aliases": [],
         "apiName": "MonitoredApplication",
         "datasources": [],
-        "description": "An Etzhayyim application endpoint that is subject to periodic liveness and smoke monitoring.",
+        "description": "An application under SRE liveness and smoke monitoring within the etzhayyim portfolio.",
         "displayName": "Monitored Application",
         "icon": {
           "color": "#2D72D2",
@@ -1693,12 +1982,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "appSlug": {
+          "appName": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "AppSlug",
-            "rid": "ri.MonitoredApplication.appSlug",
+            "displayName": "AppName",
+            "rid": "ri.MonitoredApplication.appName",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.MonitoredApplication.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1777,6 +2078,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "isLive": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "IsLive",
+            "rid": "ri.MonitoredApplication.isLive",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "isicCode": {
             "dataType": {
               "type": "string"
@@ -1789,24 +2102,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastProbeTimestamp": {
+          "lastProbeAt": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "LastProbeTimestamp",
-            "rid": "ri.MonitoredApplication.lastProbeTimestamp",
+            "displayName": "LastProbeAt",
+            "rid": "ri.MonitoredApplication.lastProbeAt",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "probeIntervalSeconds": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "ProbeIntervalSeconds",
-            "rid": "ri.MonitoredApplication.probeIntervalSeconds",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.MonitoredApplication.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.MonitoredApplication.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "smokePassRate": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "SmokePassRate",
+            "rid": "ri.MonitoredApplication.smokePassRate",
             "status": {
               "type": "active"
             },
@@ -1847,7 +2184,7 @@
     "SreToolbarExtension": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1856,10 +2193,19 @@
       },
       "linkTypes": [
         {
-          "apiName": "monitoredApplications",
+          "apiName": "mcpMethods",
           "cardinality": "MANY",
-          "displayName": "monitoredApplications",
-          "linkTypeRid": "ri.SreToolbarExtension.surfaces-health-data.MonitoredApplication",
+          "displayName": "mcpMethods",
+          "linkTypeRid": "ri.SreToolbarExtension.invokes-mcp-method.McpBackendMethod",
+          "objectTypeApiName": "McpBackendMethod",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "monitoredApplication",
+          "cardinality": "ONE",
+          "displayName": "monitoredApplication",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.MonitoredApplication.monitors-via-extension.SreToolbarExtension",
           "objectTypeApiName": "MonitoredApplication",
           "status": "ACTIVE"
         }
@@ -1868,7 +2214,7 @@
         "aliases": [],
         "apiName": "SreToolbarExtension",
         "datasources": [],
-        "description": "A browser extension component that surfaces SRE health data inline via a Svelte toolbar.",
+        "description": "A browser extension component providing SRE toolbar UI for operator interaction.",
         "displayName": "SRE Toolbar Extension",
         "icon": {
           "color": "#2D72D2",
@@ -1878,12 +2224,12 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "buildTimestamp": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "BuildTimestamp",
-            "rid": "ri.SreToolbarExtension.buildTimestamp",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.SreToolbarExtension.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1962,36 +2308,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isBuildPassing": {
+          "isInstalled": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsBuildPassing",
-            "rid": "ri.SreToolbarExtension.isBuildPassing",
+            "displayName": "IsInstalled",
+            "rid": "ri.SreToolbarExtension.isInstalled",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "manifestVersion": {
+          "lastDeployedAt": {
             "dataType": {
-              "type": "integer"
+              "type": "timestamp"
             },
-            "displayName": "ManifestVersion",
-            "rid": "ri.SreToolbarExtension.manifestVersion",
+            "displayName": "LastDeployedAt",
+            "rid": "ri.SreToolbarExtension.lastDeployedAt",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "svelteVersion": {
+          "mcpConnectionActive": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "McpConnectionActive",
+            "rid": "ri.SreToolbarExtension.mcpConnectionActive",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SvelteVersion",
-            "rid": "ri.SreToolbarExtension.svelteVersion",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.SreToolbarExtension.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.SreToolbarExtension.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -2021,6 +2391,18 @@
             },
             "typeClasses": [],
             "visibility": "NORMAL"
+          },
+          "version": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Version",
+            "rid": "ri.SreToolbarExtension.version",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
           }
         },
         "rid": "ri.SreToolbarExtension",
@@ -2028,54 +2410,176 @@
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "sreMonitoringGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "sreMonitoringGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.sre-monitoring-to-repository-anchor.MonitoredApplication",
+          "objectTypeApiName": "MonitoredApplication",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "sreMonitoringDomainItems",
+          "cardinality": "MANY",
+          "displayName": "sreMonitoringDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.sre-monitoring-to-canonical-parent.MonitoredApplication",
+          "objectTypeApiName": "MonitoredApplication",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiSre",
-    "description": "Ontology for the app-itonami SRE system that periodically probes application liveness, runs smoke tests, and files issues to Matrix rooms.",
-    "displayName": "Etzhayyim SRE Monitoring Ontology",
+    "description": "Ontology for monitoring application liveness, smoke testing, and issue triage across the etzhayyim application portfolio via MCP backend integration.",
+    "displayName": "SRE Monitoring Ontology",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-sre-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },
