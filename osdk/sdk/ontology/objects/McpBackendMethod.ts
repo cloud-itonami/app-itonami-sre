@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { MonitoredApplication } from './MonitoredApplication.js';
+import type { SreToolbarExtension } from './SreToolbarExtension.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,29 +17,31 @@ import type {
 
 export namespace McpBackendMethod {
   export type PropertyKeys =
-    | 'avgLatencyMs'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'invocationCount'
-    | 'isAvailable'
+    | 'lastInvokedAt'
     | 'methodName'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly monitoredApplication: $SingleLinkAccessor<MonitoredApplication>;
+    readonly sreToolbarExtension: $SingleLinkAccessor<SreToolbarExtension>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AvgLatencyMs'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly avgLatencyMs: $PropType['double'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -79,15 +81,27 @@ export namespace McpBackendMethod {
     /**
      *   property status: active
      *
-     *   display name: 'IsAvailable'
+     *   display name: 'LastInvokedAt'
      */
-    readonly isAvailable: $PropType['boolean'] | undefined;
+    readonly lastInvokedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'MethodName'
      */
     readonly methodName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +144,7 @@ export interface McpBackendMethod extends $ObjectTypeDefinition {
     strictProps: McpBackendMethod.StrictProps;
     requiredProps: 'entityId';
     apiName: 'McpBackendMethod';
-    description: 'A method exposed by the Go MCP backend for SRE operations such as health_check_all.';
+    description: 'A method exposed by the Go MCP backend for SRE monitoring operations.';
     displayName: 'MCP Backend Method';
     icon: {
       type: 'blueprint';
@@ -139,13 +153,13 @@ export interface McpBackendMethod extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      monitoredApplication: $ObjectMetadata.Link<MonitoredApplication, false>;
+      sreToolbarExtension: $ObjectMetadata.Link<SreToolbarExtension, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -154,9 +168,9 @@ export interface McpBackendMethod extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AvgLatencyMs'
+       *   display name: 'CanonicalTargetId'
        */
-      avgLatencyMs: $PropertyDef<'double', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -196,15 +210,27 @@ export interface McpBackendMethod extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsAvailable'
+       *   display name: 'LastInvokedAt'
        */
-      isAvailable: $PropertyDef<'boolean', 'nullable', 'single'>;
+      lastInvokedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'MethodName'
        */
       methodName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

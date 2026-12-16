@@ -2,9 +2,11 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { HealthCheckResult } from './HealthCheckResult.js';
-import type { McpBackendMethod } from './McpBackendMethod.js';
-import type { SreToolbarExtension } from './SreToolbarExtension.js';
+import type { MatrixIssueRoom } from './MatrixIssueRoom.js';
 import type { CustodyRecord } from './CustodyRecord.js';
+import type { SreToolbarExtension } from './SreToolbarExtension.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -20,7 +22,8 @@ import type {
 
 export namespace MonitoredApplication {
   export type PropertyKeys =
-    | 'appSlug'
+    | 'appName'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'endpointUrl'
@@ -28,25 +31,36 @@ export namespace MonitoredApplication {
     | 'executionMode'
     | 'governanceStatus'
     | 'isicCode'
-    | 'lastProbeTimestamp'
-    | 'probeIntervalSeconds'
+    | 'isLive'
+    | 'lastProbeAt'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'smokePassRate'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
     readonly custodyRecord: $SingleLinkAccessor<CustodyRecord>;
     readonly healthCheckResults: HealthCheckResult.ObjectSet;
-    readonly mcpMethods: McpBackendMethod.ObjectSet;
-    readonly sreToolbarExtension: $SingleLinkAccessor<SreToolbarExtension>;
+    readonly issueRooms: MatrixIssueRoom.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
+    readonly toolbarExtensions: SreToolbarExtension.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AppSlug'
+     *   display name: 'AppName'
      */
-    readonly appSlug: $PropType['string'] | undefined;
+    readonly appName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -92,15 +106,33 @@ export namespace MonitoredApplication {
     /**
      *   property status: active
      *
-     *   display name: 'LastProbeTimestamp'
+     *   display name: 'IsLive'
      */
-    readonly lastProbeTimestamp: $PropType['timestamp'] | undefined;
+    readonly isLive: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ProbeIntervalSeconds'
+     *   display name: 'LastProbeAt'
      */
-    readonly probeIntervalSeconds: $PropType['integer'] | undefined;
+    readonly lastProbeAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SmokePassRate'
+     */
+    readonly smokePassRate: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -143,7 +175,7 @@ export interface MonitoredApplication extends $ObjectTypeDefinition {
     strictProps: MonitoredApplication.StrictProps;
     requiredProps: 'entityId';
     apiName: 'MonitoredApplication';
-    description: 'An Etzhayyim application endpoint that is subject to periodic liveness and smoke monitoring.';
+    description: 'An application under SRE liveness and smoke monitoring within the etzhayyim portfolio.';
     displayName: 'Monitored Application';
     icon: {
       type: 'blueprint';
@@ -152,16 +184,18 @@ export interface MonitoredApplication extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
       custodyRecord: $ObjectMetadata.Link<CustodyRecord, false>;
       healthCheckResults: $ObjectMetadata.Link<HealthCheckResult, true>;
-      mcpMethods: $ObjectMetadata.Link<McpBackendMethod, true>;
-      sreToolbarExtension: $ObjectMetadata.Link<SreToolbarExtension, false>;
+      issueRooms: $ObjectMetadata.Link<MatrixIssueRoom, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
+      toolbarExtensions: $ObjectMetadata.Link<SreToolbarExtension, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -170,9 +204,15 @@ export interface MonitoredApplication extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AppSlug'
+       *   display name: 'AppName'
        */
-      appSlug: $PropertyDef<'string', 'nullable', 'single'>;
+      appName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -218,15 +258,33 @@ export interface MonitoredApplication extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LastProbeTimestamp'
+       *   display name: 'IsLive'
        */
-      lastProbeTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      isLive: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ProbeIntervalSeconds'
+       *   display name: 'LastProbeAt'
        */
-      probeIntervalSeconds: $PropertyDef<'integer', 'nullable', 'single'>;
+      lastProbeAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SmokePassRate'
+       */
+      smokePassRate: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *

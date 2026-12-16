@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-sre under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,21 +128,25 @@ export const objMonitoredApplication = defineObject({
   apiName: "MonitoredApplication",
   displayName: "Monitored Application",
   pluralDisplayName: "Monitored Applications",
-  description: "An Etzhayyim application endpoint that is subject to periodic liveness and smoke monitoring.",
+  description: "An application under SRE liveness and smoke monitoring within the etzhayyim portfolio.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    appSlug: str(),
+    appName: str(),
     endpointUrl: str(),
     isicCode: str(),
-    lastProbeTimestamp: ts(),
-    probeIntervalSeconds: int(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    lastProbeAt: ts(),
+    isLive: bool(),
+    smokePassRate: dbl(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -108,21 +156,23 @@ export const objHealthCheckResult = defineObject({
   apiName: "HealthCheckResult",
   displayName: "Health Check Result",
   pluralDisplayName: "Health Check Results",
-  description: "The outcome of a single liveness or smoke probe against a monitored application.",
+  description: "A single liveness probe outcome for a monitored application.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    status: str(),
-    responseTimeMs: dbl(),
-    httpStatusCode: int(),
     probeTimestamp: ts(),
-    isSmokeTest: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    responseTimeMs: int(),
+    statusCode: int(),
+    isHealthy: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -132,43 +182,24 @@ export const objMatrixIssueRoom = defineObject({
   apiName: "MatrixIssueRoom",
   displayName: "Matrix Issue Room",
   pluralDisplayName: "Matrix Issue Rooms",
-  description: "A Matrix room where SRE-detected issues are filed and tracked.",
+  description: "A Matrix room where SRE-detected issues are triaged and discussed.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    roomId: str(),
-    roomName: str(),
-    isActive: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objSreToolbarExtension = defineObject({
-  apiName: "SreToolbarExtension",
-  displayName: "SRE Toolbar Extension",
-  pluralDisplayName: "SRE Toolbar Extensions",
-  description: "A browser extension component that surfaces SRE health data inline via a Svelte toolbar.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    extensionId: str(),
-    manifestVersion: int(),
-    buildTimestamp: ts(),
-    isBuildPassing: bool(),
-    svelteVersion: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    roomAlias: str(),
+    issueTitle: str(),
+    severity: str(),
+    openedAt: ts(),
+    isResolved: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -178,20 +209,22 @@ export const objMcpBackendMethod = defineObject({
   apiName: "McpBackendMethod",
   displayName: "MCP Backend Method",
   pluralDisplayName: "MCP Backend Methods",
-  description: "A method exposed by the Go MCP backend for SRE operations such as health_check_all.",
+  description: "A method exposed by the Go MCP backend for SRE monitoring operations.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     methodName: str(),
-    isAvailable: bool(),
-    avgLatencyMs: dbl(),
+    lastInvokedAt: ts(),
     invocationCount: int(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -201,21 +234,51 @@ export const objCustodyRecord = defineObject({
   apiName: "CustodyRecord",
   displayName: "Custody Record",
   pluralDisplayName: "Custody Records",
-  description: "A cryptographic custody attestation verifying file integrity against the source repository.",
+  description: "Cryptographic custody attestation binding repository artifacts to their source origin.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    sourceCommit: str(),
+    sourceOrigin: str(),
     fileCount: int(),
     totalBytes: int(),
-    verifiedAt: ts(),
+    attestedAt: ts(),
     isVerified: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objSreToolbarExtension = defineObject({
+  apiName: "SreToolbarExtension",
+  displayName: "SRE Toolbar Extension",
+  pluralDisplayName: "SRE Toolbar Extensions",
+  description: "A browser extension component providing SRE toolbar UI for operator interaction.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    extensionId: str(),
+    version: str(),
+    isInstalled: bool(),
+    lastDeployedAt: ts(),
+    mcpConnectionActive: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -244,10 +307,10 @@ export const linkHasHealthCheckResult = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkFilesIssueToRoom = defineLink({
-  apiName: "filesIssueToRoom",
+export const linkRaisedInIssueRoom = defineLink({
+  apiName: "raisedInIssueRoom",
   one: {
-    object: objHealthCheckResult,
+    object: objMonitoredApplication,
     metadata: {
       apiName: "issueRooms",
       displayName: "issueRooms",
@@ -258,29 +321,6 @@ export const linkFilesIssueToRoom = defineLink({
   toMany: {
     object: objMatrixIssueRoom,
     metadata: {
-      apiName: "healthCheckResult",
-      displayName: "healthCheckResult",
-      pluralDisplayName: "healthCheckResult",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkExposesMethod = defineLink({
-  apiName: "exposesMethod",
-  one: {
-    object: objMonitoredApplication,
-    metadata: {
-      apiName: "mcpMethods",
-      displayName: "mcpMethods",
-      pluralDisplayName: "mcpMethods",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objMcpBackendMethod,
-    metadata: {
       apiName: "monitoredApplication",
       displayName: "monitoredApplication",
       pluralDisplayName: "monitoredApplication",
@@ -290,19 +330,19 @@ export const linkExposesMethod = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkSurfacesHealthData = defineLink({
-  apiName: "surfacesHealthData",
+export const linkInvokesMcpMethod = defineLink({
+  apiName: "invokesMcpMethod",
   one: {
     object: objSreToolbarExtension,
     metadata: {
-      apiName: "monitoredApplications",
-      displayName: "monitoredApplications",
-      pluralDisplayName: "monitoredApplications",
+      apiName: "mcpMethods",
+      displayName: "mcpMethods",
+      pluralDisplayName: "mcpMethods",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objMonitoredApplication,
+    object: objMcpBackendMethod,
     metadata: {
       apiName: "sreToolbarExtension",
       displayName: "sreToolbarExtension",
@@ -318,9 +358,9 @@ export const linkAttestsCustodyOf = defineLink({
   one: {
     object: objCustodyRecord,
     metadata: {
-      apiName: "monitoredApplications",
-      displayName: "monitoredApplications",
-      pluralDisplayName: "monitoredApplications",
+      apiName: "attestedApplications",
+      displayName: "attestedApplications",
+      pluralDisplayName: "attestedApplications",
       visibility: "NORMAL",
     },
   },
@@ -336,15 +376,103 @@ export const linkAttestsCustodyOf = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
+export const linkMonitorsViaExtension = defineLink({
+  apiName: "monitorsViaExtension",
+  one: {
+    object: objMonitoredApplication,
+    metadata: {
+      apiName: "toolbarExtensions",
+      displayName: "toolbarExtensions",
+      pluralDisplayName: "toolbarExtensions",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objSreToolbarExtension,
+    metadata: {
+      apiName: "monitoredApplication",
+      displayName: "monitoredApplication",
+      pluralDisplayName: "monitoredApplication",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "sreMonitoringToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "sreMonitoringGovernedRecords",
+      displayName: "sreMonitoringGovernedRecords",
+      pluralDisplayName: "sreMonitoringGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objMonitoredApplication,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "sreMonitoringToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "sreMonitoringDomainItems",
+      displayName: "sreMonitoringDomainItems",
+      pluralDisplayName: "sreMonitoringDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objMonitoredApplication,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
+});
+
 export const actionRunLivenessProbe = defineCreateObjectAction({
-  objectType: objMonitoredApplication,
+  objectType: objHealthCheckResult,
   apiName: "run-liveness-probe",
   displayName: "Run Liveness Probe",
-  description: "Executes a liveness probe against the monitored application endpoint and records the result.",
+  description: "Executes a liveness probe against a monitored application and records the result.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    appSlug: reqStr(),
+    probeTimestamp: reqTs(),
+    responseTimeMs: reqInt(),
+    statusCode: reqInt(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionTriggerSmokeTestSuite = defineCreateObjectAction({
+  objectType: objMonitoredApplication,
+  apiName: "trigger-smoke-test-suite",
+  displayName: "Trigger Smoke Test Suite",
+  description: "Initiates a full smoke test suite run against the target application.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    appName: reqStr(),
     endpointUrl: reqStr(),
     isicCode: reqStr(),
     egressPermitted: reqBool(),
@@ -359,13 +487,13 @@ export const actionFileIssueToMatrix = defineCreateObjectAction({
   objectType: objMatrixIssueRoom,
   apiName: "file-issue-to-matrix",
   displayName: "File Issue to Matrix",
-  description: "Creates a new issue message in the specified Matrix room based on a failed health check.",
+  description: "Creates a new issue room entry in Matrix when a monitored application fails health checks.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    roomId: reqStr(),
-    roomName: reqStr(),
-    isActive: reqBool(),
+    roomAlias: reqStr(),
+    issueTitle: reqStr(),
+    severity: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -378,11 +506,11 @@ export const actionVerifyCustodyAttestation = defineCreateObjectAction({
   objectType: objCustodyRecord,
   apiName: "verify-custody-attestation",
   displayName: "Verify Custody Attestation",
-  description: "Re-runs the cryptographic integrity check against the source repository commit.",
+  description: "Runs cryptographic verification of the custody attestation against the source origin.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    sourceCommit: reqStr(),
+    sourceOrigin: reqStr(),
     fileCount: reqInt(),
     totalBytes: reqInt(),
     egressPermitted: reqBool(),
@@ -397,32 +525,13 @@ export const actionRegisterMcpMethod = defineCreateObjectAction({
   objectType: objMcpBackendMethod,
   apiName: "register-mcp-method",
   displayName: "Register MCP Method",
-  description: "Registers or updates an MCP backend method in the monitoring catalog.",
+  description: "Registers a new MCP backend method for SRE monitoring operations.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     methodName: reqStr(),
-    isAvailable: reqBool(),
-    avgLatencyMs: reqDbl(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionTriggerSmokeTestSuite = defineCreateObjectAction({
-  objectType: objMonitoredApplication,
-  apiName: "trigger-smoke-test-suite",
-  displayName: "Trigger Smoke Test Suite",
-  description: "Runs the full smoke test suite (Playwright e2e) against the monitored application.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    appSlug: reqStr(),
-    endpointUrl: reqStr(),
-    isicCode: reqStr(),
+    lastInvokedAt: reqTs(),
+    invocationCount: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

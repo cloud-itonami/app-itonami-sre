@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { HealthCheckResult } from './HealthCheckResult.js';
+import type { MonitoredApplication } from './MonitoredApplication.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,22 +17,33 @@ import type {
 
 export namespace MatrixIssueRoom {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isActive'
-    | 'roomId'
-    | 'roomName'
+    | 'isResolved'
+    | 'issueTitle'
+    | 'ontologyVerificationState'
+    | 'openedAt'
+    | 'repositoryAnchorId'
+    | 'roomAlias'
+    | 'severity'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly healthCheckResult: $SingleLinkAccessor<HealthCheckResult>;
+    readonly monitoredApplication: $SingleLinkAccessor<MonitoredApplication>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -66,21 +77,45 @@ export namespace MatrixIssueRoom {
     /**
      *   property status: active
      *
-     *   display name: 'IsActive'
+     *   display name: 'IsResolved'
      */
-    readonly isActive: $PropType['boolean'] | undefined;
+    readonly isResolved: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RoomId'
+     *   display name: 'IssueTitle'
      */
-    readonly roomId: $PropType['string'] | undefined;
+    readonly issueTitle: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RoomName'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly roomName: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OpenedAt'
+     */
+    readonly openedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RoomAlias'
+     */
+    readonly roomAlias: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Severity'
+     */
+    readonly severity: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -123,7 +158,7 @@ export interface MatrixIssueRoom extends $ObjectTypeDefinition {
     strictProps: MatrixIssueRoom.StrictProps;
     requiredProps: 'entityId';
     apiName: 'MatrixIssueRoom';
-    description: 'A Matrix room where SRE-detected issues are filed and tracked.';
+    description: 'A Matrix room where SRE-detected issues are triaged and discussed.';
     displayName: 'Matrix Issue Room';
     icon: {
       type: 'blueprint';
@@ -132,18 +167,24 @@ export interface MatrixIssueRoom extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      healthCheckResult: $ObjectMetadata.Link<HealthCheckResult, false>;
+      monitoredApplication: $ObjectMetadata.Link<MonitoredApplication, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -177,21 +218,45 @@ export interface MatrixIssueRoom extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsActive'
+       *   display name: 'IsResolved'
        */
-      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isResolved: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RoomId'
+       *   display name: 'IssueTitle'
        */
-      roomId: $PropertyDef<'string', 'nullable', 'single'>;
+      issueTitle: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RoomName'
+       *   display name: 'OntologyVerificationState'
        */
-      roomName: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OpenedAt'
+       */
+      openedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RoomAlias'
+       */
+      roomAlias: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Severity'
+       */
+      severity: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
